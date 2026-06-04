@@ -3,18 +3,20 @@ import sqlite3
 import os
 from mvc.model import EmployeeModel
 
+import tempfile
+
 @pytest.fixture
 def temp_db():
     """Fixture to create a temporary database for testing."""
-    db_name = "test_employees.db"
-    model = EmployeeModel(db_name)
+    fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    model = EmployeeModel(path)
     yield model
-    # Cleanup after test
-    if os.path.exists(db_name):
+    if os.path.exists(path):
         try:
-            os.remove(db_name)
-        except PermissionError:
-            pass # On windows it might hold the file lock shortly
+            os.remove(path)
+        except OSError:
+            pass
 
 def test_add_employee_success(temp_db):
     """Test successful employee addition."""
